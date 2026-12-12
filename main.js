@@ -12486,7 +12486,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 3e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 37";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 38";
   var CORS_PROXIES = [
     { id: "allorigins", wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
     { id: "corsproxy", wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
@@ -13055,7 +13055,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       const long = Math.abs(dx) >= 90;
       const quick = Math.abs(dx) >= 40 && dt3 <= 1200;
       if (!horizontal || !long && !quick) return;
-      step(dx < 0 ? 1 : -1);
+      step(dx > 0 ? 1 : -1);
     }, [step]);
     const onSwipeCancel = (0, import_react30.useCallback)(() => {
       touchStart.current = null;
