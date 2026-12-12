@@ -12486,7 +12486,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 3e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 38";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 39";
   var CORS_PROXIES = [
     { id: "allorigins", wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
     { id: "corsproxy", wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
@@ -12607,7 +12607,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     },
     {
       title: "\u0627\u0644\u0645\u0634\u0627\u0631\u064A\u0628",
-      text: "\u0646\u0642\u0627\u0637 \u0627\u0644\u0645\u0634\u0627\u0631\u064A\u0628 \u0628\u062A\u062A\u062D\u0633\u0628 \u0644\u0644\u064A \u0628\u064A\u0634\u062A\u0631\u064A\u0647\u0627."
+      text: "\u0627\u0644\u0645\u0634\u0627\u0631\u064A\u0628 \u0645\u0644\u0647\u0627\u0634 \u0646\u0642\u0627\u0637 \u062F\u0644\u0648\u0642\u062A\u064A."
     },
     {
       title: "\u0645\u062F\u0629 \u0627\u0644\u062F\u0648\u0631\u064A",
