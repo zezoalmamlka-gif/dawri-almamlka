@@ -7032,3 +7032,15 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
   }
 }
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
+
+/* contact block on the registration slide */
+.lg-contact{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0 6px}
+.lg-contact-phone{color:#ffd166;font-weight:800;font-size:23px;letter-spacing:1px;text-decoration:none;white-space:nowrap;direction:ltr;unicode-bidi:plaintext}
+.lg-contact-phone:hover{color:#ffe6a3}
+.lg-contact-map{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid #3a3f6e;color:#cfc8e6;font-weight:700;font-size:17px;text-decoration:none}
+.lg-contact-map:hover{border-color:#5b62a8;color:#fff}
+@media (max-width:760px){
+  .lg-contact{gap:10px;margin:10px 0 4px}
+  .lg-contact-phone{font-size:17px;letter-spacing:0}
+  .lg-contact-map{font-size:14px;padding:7px 14px}
+}

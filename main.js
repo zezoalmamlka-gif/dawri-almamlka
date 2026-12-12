@@ -13457,7 +13457,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                       /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-qr-hint", children: "\u0635\u0648\u0651\u0628 \u0643\u0627\u0645\u064A\u0631\u0627 \u0645\u0648\u0628\u0627\u064A\u0644\u0643 \u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u062F" })
                     ] })
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-cta-row", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("a", { className: "lg-cta", href: SIGNUP_URL, target: "_blank", rel: "noopener noreferrer", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-contact", children: [(0, import_jsx_runtime27.jsx)("a", { className: "lg-contact-phone", href: "tel:+201061767876", children: "للحجز والاستفسار: 01061767876" }),(0, import_jsx_runtime27.jsxs)("a", { className: "lg-contact-map", href: "https://maps.app.goo.gl/ovana5vh1jZFWrfj6", target: "_blank", rel: "noopener noreferrer", children: ["افتح الموقع على الخريطة", "\u2197"] })] }), (0, import_jsx_runtime27.jsx)("div", { className: "lg-cta-row", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("a", { className: "lg-cta", href: SIGNUP_URL, target: "_blank", rel: "noopener noreferrer", children: [
                     "\u0633\u062C\u0644 \u0627\u0644\u0622\u0646",
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { "aria-hidden": "true", children: "\u2197" })
                   ] }) })
