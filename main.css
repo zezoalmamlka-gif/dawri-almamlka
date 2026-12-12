@@ -5065,6 +5065,7 @@ body .file-fact {
   min-height: 0;
   overflow: hidden;
   border-radius: 24px;
+  touch-action: pan-y;
 }
 .lg-track {
   display: flex;
@@ -5572,7 +5573,16 @@ body .file-fact {
   height: 5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
-  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lg-dot::before {
+  content: "";
+  position: absolute;
+  inset: -18px -4px;
+}
+.lg-dot:active {
+  background: rgba(255, 255, 255, 0.45);
 }
 .lg-dot[data-active=true] {
   background: rgba(61, 255, 207, 0.2);
@@ -5581,6 +5591,7 @@ body .file-fact {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: 999px;
   background: var(--lg-mint);
   transform-origin: right center;
   animation: lg-fill var(--lg-dur, 12000ms) linear forwards;
@@ -6694,8 +6705,10 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 60px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 211, 92, 0.42);
@@ -6714,12 +6727,13 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
 }
 .lg-nav svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
 }
 .lg-nav--prev svg {
   transform: scaleX(-1);
 }
+.lg-nav:active,
 .lg-nav:hover,
 .lg-nav:focus-visible {
   background: rgba(255, 211, 92, 0.2);
@@ -6733,7 +6747,7 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 44px;
+  min-height: 60px;
 }
 .lg-auto {
   position: absolute;

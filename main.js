@@ -12486,7 +12486,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 3e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 36";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 37";
   var CORS_PROXIES = [
     { id: "allorigins", wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
     { id: "corsproxy", wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
@@ -12531,7 +12531,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var SLIDE_RANK_MS = 2e4;
   var SLIDE_PRIZE_MS = 9e3;
   var SLIDE_TEXT_MS = 12e3;
-  var IDLE_RESUME_MS = 45e3;
+  var IDLE_RESUME_MS = 3e4;
   var PRIZES = [
     { id: "car", name: "\u0633\u064A\u0627\u0631\u0629 \u0641\u064A\u0631\u0646\u0627", points: 1e5, photo: car_default, note: "\u0647\u064A\u0648\u0646\u062F\u0627\u064A \u0641\u064A\u0631\u0646\u0627" },
     { id: "moto", name: "\u0645\u0648\u062A\u0648\u0633\u064A\u0643\u0644 \u062F\u0627\u064A\u0648 4", points: 2e4, photo: moto_dayun_default, note: "\u0645\u0648\u062A\u0648\u0633\u064A\u0643\u0644 \u0635\u063A\u064A\u0631" },
@@ -13024,6 +13024,42 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       holdAutoPlay();
       setSlide((current) => neighbourSlide(current, direction));
     }, [holdAutoPlay]);
+    const onSwipeStart = (0, import_react30.useCallback)((event) => {
+      if (event.touches.length !== 1) {
+        touchStart.current = null;
+        return;
+      }
+      const touch = event.touches[0];
+      touchStart.current = { x: touch.clientX, y: touch.clientY, t: Date.now(), axis: "none" };
+    }, []);
+    const onSwipeMove = (0, import_react30.useCallback)((event) => {
+      const start = touchStart.current;
+      if (!start || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (start.axis === "none" && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+        start.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+      }
+    }, []);
+    const onSwipeEnd = (0, import_react30.useCallback)((event) => {
+      const start = touchStart.current;
+      touchStart.current = null;
+      if (!start || start.axis === "y") return;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      const dt3 = Date.now() - start.t;
+      const horizontal = Math.abs(dx) >= Math.abs(dy) * 1.25;
+      const long = Math.abs(dx) >= 90;
+      const quick = Math.abs(dx) >= 40 && dt3 <= 1200;
+      if (!horizontal || !long && !quick) return;
+      step(dx < 0 ? 1 : -1);
+    }, [step]);
+    const onSwipeCancel = (0, import_react30.useCallback)(() => {
+      touchStart.current = null;
+    }, []);
     (0, import_react30.useEffect)(() => {
       const onKey = (event) => {
         if (event.key === "ArrowRight") {
@@ -13194,20 +13230,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         "div",
         {
           className: "lg-stage",
-          onTouchStart: (event) => {
-            const touch = event.touches[0];
-            touchStart.current = { x: touch.clientX, y: touch.clientY };
-          },
-          onTouchEnd: (event) => {
-            const start = touchStart.current;
-            if (!start) return;
-            touchStart.current = null;
-            const touch = event.changedTouches[0];
-            const dx = touch.clientX - start.x;
-            const dy = touch.clientY - start.y;
-            if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
-            step(dx < 0 ? 1 : -1);
-          },
+          onTouchStart: onSwipeStart,
+          onTouchMove: onSwipeMove,
+          onTouchEnd: onSwipeEnd,
+          onTouchCancel: onSwipeCancel,
           children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
             "div",
             {
