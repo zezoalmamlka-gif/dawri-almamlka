@@ -12882,7 +12882,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
       return { players: [], mode: "empty", note: EMPTY_NOTE, updatedAt: /* @__PURE__ */ new Date() };
     });
-    const lastGood = (0, import_react30.useRef)(playersFromCsv(SNAPSHOT_PLAYERS));
+    const snapshotPlayers = playersFromCsv(SNAPSHOT_PLAYERS);
+    const lastGood = (0, import_react30.useRef)(snapshotPlayers.length > 0 ? snapshotPlayers : null);
     const [txns, setTxns] = (0, import_react30.useState)(() => transactionsFromCsv(SNAPSHOT_TXNS));
     const [weekly, setWeekly] = (0, import_react30.useState)([]);
     const [live, setLive] = (0, import_react30.useState)({ seq: 0, at: /* @__PURE__ */ new Date() });
