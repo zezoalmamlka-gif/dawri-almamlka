@@ -6175,6 +6175,14 @@ body .lg-bottom .file-closing {
   background: rgba(124, 160, 255, 0.12);
   color: #b9ccf5;
 }
+.lg-badge[data-mode=offline] {
+  border-color: rgba(255, 122, 122, 0.45);
+  background: rgba(255, 122, 122, 0.1);
+  color: #ff9f9f;
+}
+.lg-empty[data-state=unavailable] .lg-empty-title {
+  color: #ffd9d9;
+}
 .lg-prize-hero {
   display: flex;
   flex: 1 1 auto;

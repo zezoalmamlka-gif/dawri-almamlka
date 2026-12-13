@@ -12489,7 +12489,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 3e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 46";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 47";
   var CORS_PROXIES = [
     { id: "allorigins", wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
     { id: "corsproxy", wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
@@ -12530,6 +12530,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var LEAGUE_START_MS = cairoWallTimeMs(LEAGUE_START_CAIRO);
   var LEAGUE_END_MS = cairoWallTimeMs(LEAGUE_END_CAIRO);
   var EMPTY_NOTE = "\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0647\u064A\u062A\u062D\u062F\u062B \u0623\u0648\u0644 \u0645\u0627 \u062A\u0628\u062F\u0623 \u0627\u0644\u0646\u062A\u0627\u0626\u062C";
+  var UNAVAILABLE_NOTE = "\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A";
   var MAX_ROWS = 12;
   var SLIDE_RANK_MS = 2e4;
   var SLIDE_PRIZE_MS = 9e3;
@@ -12832,6 +12833,15 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }
   }
   var lastRouteId = "";
+  function looksLikeCsv(text) {
+    const trimmed = text.trim();
+    if (trimmed === "") return false;
+    if (trimmed.startsWith("<")) return false;
+    if (/^(Title:|URL Source:|Markdown Content:|Warning:)/im.test(trimmed)) return false;
+    if (/terms of service|violat/i.test(trimmed)) return false;
+    const firstLine = trimmed.split(/\r?\n/, 1)[0] ?? "";
+    return firstLine.includes(",");
+  }
   async function fetchCsvText(url, validate) {
     const target = `${url}${url.includes("?") ? "&" : "?"}_cb=${Date.now()}`;
     const check = (id2) => (text) => {
@@ -12904,8 +12914,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             updatedAt: /* @__PURE__ */ new Date()
           } : {
             players: [],
-            mode: "empty",
-            note: EMPTY_NOTE,
+            mode: "unavailable",
+            note: UNAVAILABLE_NOTE,
             updatedAt: /* @__PURE__ */ new Date()
           });
         }
@@ -12913,7 +12923,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       }
       const readPoints = (target) => fetchCsvText(
         target,
-        (text) => /اسم|لاعب|player|name/i.test(text)
+        (text) => looksLikeCsv(text) && /اسم|لاعب|player|name/i.test(text)
       );
       const readTxns = (target) => fetchCsvText(
         target,
@@ -12971,16 +12981,16 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           updatedAt: /* @__PURE__ */ new Date()
         } : {
           players: [],
-          mode: "empty",
-          note: EMPTY_NOTE,
+          mode: "unavailable",
+          note: UNAVAILABLE_NOTE,
           updatedAt: /* @__PURE__ */ new Date()
         });
         return false;
       }
       setBoard(() => ({
         players: lastGood.current ?? [],
-        mode: lastGood.current ? "stale" : "empty",
-        note: lastGood.current ? "\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u060C \u0628\u064A\u0639\u0631\u0636 \u0622\u062E\u0631 \u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0635\u0644\u062A" : EMPTY_NOTE,
+        mode: lastGood.current ? "stale" : "unavailable",
+        note: lastGood.current ? "\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u060C \u0628\u064A\u0639\u0631\u0636 \u0622\u062E\u0631 \u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0635\u0644\u062A" : UNAVAILABLE_NOTE,
         updatedAt: /* @__PURE__ */ new Date()
       }));
       return false;
@@ -13141,6 +13151,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const hidden = Math.max(0, board.players.length - ranking.length);
     const isDemo = board.mode === "demo";
     const isSnapshot = board.mode === "stale";
+    const isUnavailable = board.mode === "unavailable";
     const leader = ranking[0]?.name ?? null;
     const topPoints = ranking[0]?.points ?? 0;
     const podium = (0, import_react30.useMemo)(() => {
@@ -13196,6 +13207,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           ] }, `live-${live.seq}`) : null,
           isDemo ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-badge", "data-mode": "demo", children: "\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629" }) : null,
           isSnapshot ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-badge", "data-mode": "snapshot", children: "\u0646\u0633\u062E\u0629 \u0645\u062D\u0641\u0648\u0638\u0629" }) : null,
+          isUnavailable ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-badge", "data-mode": "offline", children: "\u0645\u0634 \u0645\u062A\u0627\u062D" }) : null,
           /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "lg-countdown", children: [
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("i", { children: "\u0622\u062E\u0631 \u0627\u0644\u062F\u0648\u0631\u064A" }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { children: [
@@ -13267,11 +13279,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                 /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "rank", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel lg-panel-rank", "data-empty": ranking.length === 0 ? "true" : "false", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel-head", children: [
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "lg-panel-title", children: "\u0627\u0644\u062A\u0631\u062A\u064A\u0628" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-panel-note", children: ranking.length === 0 ? "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0646\u062A\u0627\u0626\u062C" : hidden > 0 ? `\u0623\u0648\u0644 ${ranking.length} \u0645\u0646 ${board.players.length}` : `${ranking.length} \u0644\u0627\u0639\u0628` })
+                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-panel-note", children: ranking.length === 0 ? isUnavailable ? "\u0645\u0634 \u0645\u062A\u0627\u062D" : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0646\u062A\u0627\u0626\u062C" : hidden > 0 ? `\u0623\u0648\u0644 ${ranking.length} \u0645\u0646 ${board.players.length}` : `${ranking.length} \u0644\u0627\u0639\u0628` })
                   ] }),
-                  ranking.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-empty", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-empty-title", children: EMPTY_NOTE }),
-                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-empty-sub", children: "\u0623\u0648\u0644 \u0645\u0627 \u062A\u062A\u062D\u0633\u0628 \u0623\u0648\u0644 \u0646\u0642\u0627\u0637\u060C \u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0637\u0648\u0644." })
+                  ranking.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-empty", "data-state": isUnavailable ? "unavailable" : "empty", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-empty-title", children: isUnavailable ? UNAVAILABLE_NOTE : EMPTY_NOTE }),
+                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-empty-sub", children: isUnavailable ? "\u0627\u0644\u0634\u0627\u0634\u0629 \u0628\u062A\u062D\u0627\u0648\u0644 \u062A\u062D\u062F\u0651\u062B \u0644\u0648\u062D\u062F\u0647\u0627\u060C \u0648\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0647\u064A\u0631\u062C\u0639 \u0623\u0648\u0644 \u0645\u0627 \u0627\u0644\u062A\u063A\u0630\u064A\u0629 \u062A\u0631\u062C\u0639." : "\u0623\u0648\u0644 \u0645\u0627 \u062A\u062A\u062D\u0633\u0628 \u0623\u0648\u0644 \u0646\u0642\u0627\u0637\u060C \u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0637\u0648\u0644." })
                   ] }) : null,
                   /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-podium", children: podium.map(({ player, rank }) => {
                     const delta = moves.byName[player.name];
