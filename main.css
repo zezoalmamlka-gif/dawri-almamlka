@@ -6218,6 +6218,9 @@ body .lg-bottom .file-closing {
 .lg-cta-row {
   display: flex;
   justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
   margin-top: 12px;
 }
 .lg-cta {
@@ -7031,16 +7034,76 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
     font-size: 17px;
   }
 }
-/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
-
-/* contact block on the registration slide */
-.lg-contact{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0 6px}
-.lg-contact-phone{color:#ffd166;font-weight:800;font-size:23px;letter-spacing:1px;text-decoration:none;white-space:nowrap;direction:ltr;unicode-bidi:plaintext}
-.lg-contact-phone:hover{color:#ffe6a3}
-.lg-contact-map{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid #3a3f6e;color:#cfc8e6;font-weight:700;font-size:17px;text-decoration:none}
-.lg-contact-map:hover{border-color:#5b62a8;color:#fff}
-@media (max-width:760px){
-  .lg-contact{gap:10px;margin:10px 0 4px}
-  .lg-contact-phone{font-size:17px;letter-spacing:0}
-  .lg-contact-map{font-size:14px;padding:7px 14px}
+.lg-cta--map {
+  color: #cfc8e6;
+  background: transparent;
+  border: 1px solid #3a3f6e;
+  box-shadow: none;
+  animation: none;
 }
+.lg-cta--map:hover {
+  filter: none;
+  border-color: #5b62a8;
+  color: #fff;
+}
+.lg-float-contact {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: max-content;
+  max-width: 90vw;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px 12px 14px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      140deg,
+      #1b2040,
+      #0d1024);
+  border: 1px solid rgba(255, 211, 92, 0.5);
+  color: #ffd166;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 0 26px rgba(255, 211, 92, 0.18);
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+.lg-float-contact svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.lg-float-contact:hover,
+.lg-float-contact:focus-visible {
+  border-color: #ffd35c;
+  color: #ffe6a3;
+  transform: translateY(-2px);
+  outline: none;
+}
+@media (max-width: 760px) {
+  .lg-float-contact {
+    right: 0;
+    bottom: calc(100% + 84px);
+    padding: 12px;
+    border-radius: 50%;
+    gap: 0;
+  }
+  .lg-float-contact span {
+    display: none;
+  }
+  .lg-float-contact svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
