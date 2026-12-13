@@ -7093,8 +7093,10 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
 @media (max-width: 760px) {
   .lg-float-contact {
     right: 0;
-    bottom: calc(100% + 84px);
-    padding: 12px;
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 9px;
     border-radius: 50%;
     gap: 0;
   }
@@ -7102,8 +7104,12 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
     display: none;
   }
   .lg-float-contact svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
+  }
+  .lg-float-contact:hover,
+  .lg-float-contact:focus-visible {
+    transform: translateY(-50%);
   }
 }
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
