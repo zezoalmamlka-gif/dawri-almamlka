@@ -12489,7 +12489,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 3e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 47";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 48";
   var CORS_PROXIES = [
     { id: "allorigins", wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
     { id: "corsproxy", wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
@@ -13015,6 +13015,12 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         window.clearTimeout(timer);
       };
     }, [load]);
+    (0, import_react30.useEffect)(() => {
+      const hash = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+      if (hash !== "prizes" && hash !== "jawaez" && hash !== "\u062C\u0648\u0627\u0626\u0632") return;
+      const index = SLIDES.findIndex((item) => item.id.startsWith("prize:"));
+      if (index >= 0) setSlide(index);
+    }, []);
     (0, import_react30.useEffect)(() => {
       if (!autoPlay) return void 0;
       const timer = window.setTimeout(() => {
