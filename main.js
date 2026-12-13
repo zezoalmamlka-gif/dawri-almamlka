@@ -12489,7 +12489,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 3e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 44";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 45";
   var CORS_PROXIES = [
     { id: "allorigins", wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
     { id: "corsproxy", wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },

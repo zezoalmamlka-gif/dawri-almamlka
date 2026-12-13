@@ -6378,7 +6378,7 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
   }
   body .file-card {
     min-height: 0;
-    padding: 12px 12px 10px;
+    padding: 12px 12px 72px;
     gap: 10px;
     overflow: hidden;
   }
@@ -6802,8 +6802,13 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
   .lg-navbar {
     gap: 10px;
     min-height: 34px;
+    padding-top: 34px;
   }
   .lg-auto {
+    top: 0;
+    inset-inline-end: auto;
+    left: 50%;
+    transform: translateX(-50%);
     font-size: 12px;
     padding: 4px 10px;
   }
