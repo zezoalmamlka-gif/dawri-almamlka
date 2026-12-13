@@ -7114,4 +7114,22 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
     transform: translateY(-2px);
   }
 }
+@media (max-width: 760px) {
+  .lg-cta-row {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .lg-cta-row .lg-cta {
+    padding: 9px 14px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .lg-cta-row .lg-cta span {
+    font-size: 11px;
+  }
+  .lg-cta-row .lg-cta--map {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+}
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
