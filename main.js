@@ -12489,7 +12489,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 3e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 45";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 46";
   var CORS_PROXIES = [
     { id: "allorigins", wrap: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
     { id: "corsproxy", wrap: (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
@@ -13210,7 +13210,27 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             "\u0633\u062C\u0644 \u0627\u0644\u0622\u0646",
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { "aria-hidden": "true", children: "\u2197" })
           ] })
-        ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
+          "a",
+          {
+            className: "lg-map-head",
+            href: VENUE_MAP_URL,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            "aria-label": "\u0627\u0641\u062A\u062D \u0645\u0648\u0642\u0639 \u0627\u0644\u0635\u0627\u0644\u0629 \u0639\u0644\u0649 \u062E\u0631\u0627\u0626\u0637 \u062C\u0648\u062C\u0644",
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+                "path",
+                {
+                  d: "M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z",
+                  fill: "currentColor"
+                }
+              ) }),
+              /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { children: "\u0627\u0641\u062A\u062D \u0627\u0644\u0645\u0648\u0642\u0639 \u0639\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629" })
+            ]
+          }
+        )
       ] }),
       beforeStart ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-startband", role: "status", children: [
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-startband-label", children: "\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u062F\u0648\u0631\u064A \u0628\u0639\u062F" }),
@@ -13460,25 +13480,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                       /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-qr-hint", children: "\u0635\u0648\u0651\u0628 \u0643\u0627\u0645\u064A\u0631\u0627 \u0645\u0648\u0628\u0627\u064A\u0644\u0643 \u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u062F" })
                     ] })
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-cta-row", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("a", { className: "lg-cta", href: SIGNUP_URL, target: "_blank", rel: "noopener noreferrer", children: [
-                      "\u0633\u062C\u0644 \u0627\u0644\u0622\u0646",
-                      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { "aria-hidden": "true", children: "\u2197" })
-                    ] }),
-                    /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
-                      "a",
-                      {
-                        className: "lg-cta lg-cta--map",
-                        href: VENUE_MAP_URL,
-                        target: "_blank",
-                        rel: "noopener noreferrer",
-                        children: [
-                          "\u0627\u0641\u062A\u062D \u0627\u0644\u0645\u0648\u0642\u0639 \u0639\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629",
-                          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { "aria-hidden": "true", children: "\u2197" })
-                        ]
-                      }
-                    )
-                  ] })
+                  /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-cta-row", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("a", { className: "lg-cta", href: SIGNUP_URL, target: "_blank", rel: "noopener noreferrer", children: [
+                    "\u0633\u062C\u0644 \u0627\u0644\u0622\u0646",
+                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { "aria-hidden": "true", children: "\u2197" })
+                  ] }) })
                 ] }) })
               ]
             }

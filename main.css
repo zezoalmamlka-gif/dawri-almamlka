@@ -6393,16 +6393,31 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
     font-size: clamp(12px, 3.5vw, 15px);
   }
   .lg-head {
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
     gap: 8px 10px;
   }
   .lg-logo {
+    grid-column: 1;
+    grid-row: 1;
     width: 64px;
     height: 64px;
     margin-inline-end: 10px;
   }
+  .lg-head > .file-header {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .lg-head .lg-map-head {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
   .lg-status {
+    grid-column: 1 / -1;
+    grid-row: 2;
     margin-inline-start: 0;
     width: 100%;
     flex-wrap: wrap;
@@ -7039,17 +7054,32 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
     font-size: 17px;
   }
 }
-.lg-cta--map {
-  color: #cfc8e6;
-  background: transparent;
+.lg-map-head {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  gap: 9px;
+  padding: 9px 18px;
+  border-radius: 999px;
   border: 1px solid #3a3f6e;
-  box-shadow: none;
-  animation: none;
+  color: #cfc8e6;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 180ms ease, color 180ms ease;
 }
-.lg-cta--map:hover {
-  filter: none;
+.lg-map-head svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.lg-map-head:hover,
+.lg-map-head:focus-visible {
   border-color: #5b62a8;
   color: #fff;
+  outline: none;
 }
 .lg-float-contact {
   position: absolute;
@@ -7132,9 +7162,22 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
   .lg-cta-row .lg-cta span {
     font-size: 11px;
   }
-  .lg-cta-row .lg-cta--map {
-    padding: 8px 11px;
-    font-size: 13px;
+}
+@media (max-width: 760px) {
+  .lg-head .lg-map-head {
+    flex-direction: column;
+    gap: 3px;
+    max-width: 96px;
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .lg-head .lg-map-head svg {
+    width: 13px;
+    height: 13px;
   }
 }
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
