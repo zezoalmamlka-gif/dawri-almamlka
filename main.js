@@ -12496,7 +12496,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 6e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 57";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 58";
   var CORS_PROXIES = [
     { id: "jina", wrap: (u) => `https://r.jina.ai/${u}` }
   ];
@@ -13579,22 +13579,6 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           },
           item.id
         )) }),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
-          "button",
-          {
-            type: "button",
-            className: "lg-auto",
-            "data-visible": autoPlay ? "false" : "true",
-            onClick: () => {
-              if (idleTimer.current !== null) {
-                window.clearTimeout(idleTimer.current);
-                idleTimer.current = null;
-              }
-              setAutoPlay(true);
-            },
-            children: "\u062A\u0634\u063A\u064A\u0644 \u062A\u0644\u0642\u0627\u0626\u064A"
-          }
-        ),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
           "a",
           {
