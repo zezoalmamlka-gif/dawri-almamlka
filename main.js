@@ -12496,7 +12496,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 6e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 56";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 57";
   var CORS_PROXIES = [
     { id: "jina", wrap: (u) => `https://r.jina.ai/${u}` }
   ];
@@ -12596,9 +12596,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     { id: "join", ms: SLIDE_TEXT_MS }
   ];
   var SLIDE_ORDER = [
-    ...SLIDES.map((item, index) => index).filter((index) => SLIDES[index].id !== "rank" && SLIDES[index].id !== "weekly"),
     SLIDES.findIndex((item) => item.id === "rank"),
-    SLIDES.findIndex((item) => item.id === "weekly")
+    SLIDES.findIndex((item) => item.id === "weekly"),
+    ...SLIDES.map((item, index) => index).filter((index) => SLIDES[index].id !== "rank" && SLIDES[index].id !== "weekly")
   ];
   var arSlideNumber = new Intl.NumberFormat("ar-EG-u-nu-arab");
   function neighbourSlide(current, direction) {
