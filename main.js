@@ -12496,7 +12496,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 6e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 52";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 56";
   var CORS_PROXIES = [
     { id: "jina", wrap: (u) => `https://r.jina.ai/${u}` }
   ];
@@ -12600,6 +12600,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     SLIDES.findIndex((item) => item.id === "rank"),
     SLIDES.findIndex((item) => item.id === "weekly")
   ];
+  var arSlideNumber = new Intl.NumberFormat("ar-EG-u-nu-arab");
   function neighbourSlide(current, direction) {
     const position = SLIDE_ORDER.indexOf(current);
     if (position < 0) return SLIDE_ORDER[0];
@@ -13057,17 +13058,13 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         setAutoPlay(true);
       }, IDLE_RESUME_MS);
     }, []);
-    const goTo = (0, import_react30.useCallback)((target) => {
-      holdAutoPlay();
-      setSlide((target % SLIDES.length + SLIDES.length) % SLIDES.length);
-    }, [holdAutoPlay]);
     const step = (0, import_react30.useCallback)((direction) => {
       holdAutoPlay();
       setSlide((current) => neighbourSlide(current, direction));
     }, [holdAutoPlay]);
     const onDragStart = (0, import_react30.useCallback)((event) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: "none", moved: false, captured: false };
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+      dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: "none", moved: false, captured: false, width: 0, frame: null, dx: 0 };
     }, []);
     const onDragMove = (0, import_react30.useCallback)((event) => {
       const drag = dragRef.current;
@@ -13087,31 +13084,44 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         }
         drag.captured = true;
         drag.moved = true;
+        drag.width = event.currentTarget.clientWidth;
         track.style.transition = "none";
         holdAutoPlay();
       }
-      track.style.transform = `translateX(calc(var(--lg-slide-w) * ${slideRef.current} + ${dx}px))`;
+      const current = slideRef.current;
+      drag.dx = Math.max(neighbourSlide(current, -1) === current ? 0 : -drag.width,
+        Math.min(neighbourSlide(current, 1) === current ? 0 : drag.width, dx));
+      if (drag.frame === null) {
+        drag.frame = window.requestAnimationFrame(() => {
+          drag.frame = null;
+          if (dragRef.current === drag) track.style.setProperty("--lg-drag-x", `${drag.dx}px`);
+        });
+      }
     }, [holdAutoPlay]);
-    const settle = () => {
+    const settle = (drag) => {
+      if (drag.frame !== null) window.cancelAnimationFrame(drag.frame);
       const track = trackRef.current;
-      if (track) {
+      if (drag.moved && track) {
         track.style.transition = "";
-        track.style.transform = `translateX(calc(var(--lg-slide-w) * ${slideRef.current}))`;
+        track.style.removeProperty("--lg-drag-x");
       }
     };
     const onDragEnd = (0, import_react30.useCallback)((event) => {
       const drag = dragRef.current;
+      if (!drag || drag.id !== event.pointerId) return;
       dragRef.current = null;
-      settle();
-      if (!drag || drag.axis !== "x") return;
+      settle(drag);
+      if (drag.axis !== "x") return;
       const dx = event.clientX - drag.x;
       const limit = Math.min(90, window.innerWidth * 0.12);
       if (Math.abs(dx) >= limit) step(dx > 0 ? 1 : -1);
       if (drag.moved) setHintSeen(true);
     }, [step]);
-    const onDragCancel = (0, import_react30.useCallback)(() => {
+    const onDragCancel = (0, import_react30.useCallback)((event) => {
+      const drag = dragRef.current;
+      if (!drag || drag.id !== event.pointerId) return;
       dragRef.current = null;
-      settle();
+      settle(drag);
     }, []);
     (0, import_react30.useEffect)(() => {
       const onKey = (event) => {
@@ -13319,14 +13329,15 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           onPointerMove: onDragMove,
           onPointerUp: onDragEnd,
           onPointerCancel: onDragCancel,
+          onLostPointerCapture: (event) => { if (event.target === event.currentTarget) onDragCancel(event); },
           children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
             "div",
             {
               className: "lg-track",
               ref: trackRef,
-              style: { transform: `translateX(calc(var(--lg-slide-w) * ${slide}))` },
+              style: { transform: `translate3d(calc(${SLIDE_ORDER.indexOf(slide) * 100}% + var(--lg-drag-x, 0px)), 0, 0)` },
               "aria-live": "off",
-              children: [
+              children: ((panels) => SLIDE_ORDER.map((index) => (0, import_react30.cloneElement)(panels[index], { key: SLIDES[index].id })))([
                 /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "rank", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel lg-panel-rank", "data-empty": ranking.length === 0 ? "true" : "false", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel-head", children: [
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "lg-panel-title", children: "\u0627\u0644\u062A\u0631\u062A\u064A\u0628" }),
@@ -13483,7 +13494,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                     )) })
                   ] })
                 ] }) }),
-                PRIZES.map((prize) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "prize", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel", children: [
+                ...PRIZES.map((prize) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "prize", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel-head", children: [
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "lg-panel-title", children: prize.name }),
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-panel-note", children: prize.note })
@@ -13503,7 +13514,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("figure", { className: "lg-prize-shot", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("img", { src: prize.photo, alt: prize.name }) })
                   ] })
                 ] }) }, prize.id)),
-                RULE_CHUNKS.map((chunk, chunkIndex) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "rules", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel", children: [
+                ...RULE_CHUNKS.map((chunk, chunkIndex) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "rules", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel-head", children: [
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "lg-panel-title", children: "\u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646" }),
                     RULE_CHUNKS.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-panel-note", children: `${chunkIndex + 1} \u0645\u0646 ${RULE_CHUNKS.length}` })
@@ -13548,21 +13559,22 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { "aria-hidden": "true", children: "\u2197" })
                   ] }) })
                 ] }) })
-              ]
+              ])
             }
           )
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-navbar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-swipe-hint", "data-show": slide === SLIDE_ORDER[0] && !hintSeen ? "true" : "false", "aria-hidden": "true", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-swipe-hint-word", children: "\u0627\u0633\u062D\u0628" }),
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-swipe-hint-arrow", children: "\u2192" })
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-swipe-hint", "data-nudge": slide === SLIDE_ORDER[0] && !hintSeen ? "true" : "false", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-slide-count", children: `${arSlideNumber.format(SLIDE_ORDER.indexOf(slide) + 1)} من ${arSlideNumber.format(SLIDE_ORDER.length)}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-swipe-hint-word", children: slide === SLIDE_ORDER[SLIDE_ORDER.length - 1] ? "آخر شاشة" : "اسحب" }),
+          slide === SLIDE_ORDER[SLIDE_ORDER.length - 1] ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-swipe-hint-arrow", "aria-hidden": "true", children: "→" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-dots", "aria-hidden": "true", children: SLIDES.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-dots", "aria-hidden": "true", children: SLIDE_ORDER.map((index) => SLIDES[index]).map((item, position) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
           "span",
           {
             className: "lg-dot",
-            "data-active": index === slide ? "true" : "false",
+            "data-active": SLIDE_ORDER[position] === slide ? "true" : "false",
             style: { "--lg-dur": `${item.ms}ms` }
           },
           item.id
