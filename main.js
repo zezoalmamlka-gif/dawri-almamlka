@@ -12496,7 +12496,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 6e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 51";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 52";
   var CORS_PROXIES = [
     { id: "jina", wrap: (u) => `https://r.jina.ai/${u}` }
   ];
@@ -12603,7 +12603,9 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   function neighbourSlide(current, direction) {
     const position = SLIDE_ORDER.indexOf(current);
     if (position < 0) return SLIDE_ORDER[0];
-    return SLIDE_ORDER[(position + direction + SLIDE_ORDER.length) % SLIDE_ORDER.length];
+    const next = position + direction;
+    if (next < 0 || next >= SLIDE_ORDER.length) return current;
+    return SLIDE_ORDER[next];
   }
   var JOIN = [
     {
@@ -12912,6 +12914,11 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     const [autoPlay, setAutoPlay] = (0, import_react30.useState)(true);
     const idleTimer = (0, import_react30.useRef)(null);
     const touchStart = (0, import_react30.useRef)(null);
+    const trackRef = (0, import_react30.useRef)(null);
+    const slideRef = (0, import_react30.useRef)(slide);
+    slideRef.current = slide;
+    const dragRef = (0, import_react30.useRef)(null);
+    const [hintSeen, setHintSeen] = (0, import_react30.useState)(false);
     const load = (0, import_react30.useCallback)(async () => {
       const url = SHEET_CSV_URL.trim();
       boardStats.cycles += 1;
@@ -13035,8 +13042,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     }, []);
     (0, import_react30.useEffect)(() => {
       if (!autoPlay) return void 0;
+      const next = neighbourSlide(slide, 1);
+      if (next === slide) return void 0;
       const timer = window.setTimeout(() => {
-        setSlide((current) => neighbourSlide(current, 1));
+        setSlide(next);
       }, SLIDES[slide].ms);
       return () => window.clearTimeout(timer);
     }, [slide, autoPlay]);
@@ -13056,41 +13065,53 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
       holdAutoPlay();
       setSlide((current) => neighbourSlide(current, direction));
     }, [holdAutoPlay]);
-    const onSwipeStart = (0, import_react30.useCallback)((event) => {
-      if (event.touches.length !== 1) {
-        touchStart.current = null;
-        return;
-      }
-      const touch = event.touches[0];
-      touchStart.current = { x: touch.clientX, y: touch.clientY, t: Date.now(), axis: "none" };
+    const onDragStart = (0, import_react30.useCallback)((event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: "none", moved: false, captured: false };
     }, []);
-    const onSwipeMove = (0, import_react30.useCallback)((event) => {
-      const start = touchStart.current;
-      if (!start || event.touches.length !== 1) return;
-      const touch = event.touches[0];
-      const dx = touch.clientX - start.x;
-      const dy = touch.clientY - start.y;
-      if (start.axis === "none" && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-        start.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+    const onDragMove = (0, import_react30.useCallback)((event) => {
+      const drag = dragRef.current;
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (drag.axis === "none" && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       }
-    }, []);
-    const onSwipeEnd = (0, import_react30.useCallback)((event) => {
-      const start = touchStart.current;
-      touchStart.current = null;
-      if (!start || start.axis === "y") return;
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-      const dx = touch.clientX - start.x;
-      const dy = touch.clientY - start.y;
-      const dt3 = Date.now() - start.t;
-      const horizontal = Math.abs(dx) >= Math.abs(dy) * 1.25;
-      const long = Math.abs(dx) >= 90;
-      const quick = Math.abs(dx) >= 40 && dt3 <= 1200;
-      if (!horizontal || !long && !quick) return;
-      step(dx > 0 ? 1 : -1);
+      if (drag.axis !== "x") return;
+      const track = trackRef.current;
+      if (!track) return;
+      if (!drag.captured) {
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch (error) {
+        }
+        drag.captured = true;
+        drag.moved = true;
+        track.style.transition = "none";
+        holdAutoPlay();
+      }
+      track.style.transform = `translateX(calc(var(--lg-slide-w) * ${slideRef.current} + ${dx}px))`;
+    }, [holdAutoPlay]);
+    const settle = () => {
+      const track = trackRef.current;
+      if (track) {
+        track.style.transition = "";
+        track.style.transform = `translateX(calc(var(--lg-slide-w) * ${slideRef.current}))`;
+      }
+    };
+    const onDragEnd = (0, import_react30.useCallback)((event) => {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      settle();
+      if (!drag || drag.axis !== "x") return;
+      const dx = event.clientX - drag.x;
+      const limit = Math.min(90, window.innerWidth * 0.12);
+      if (Math.abs(dx) >= limit) step(dx > 0 ? 1 : -1);
+      if (drag.moved) setHintSeen(true);
     }, [step]);
-    const onSwipeCancel = (0, import_react30.useCallback)(() => {
-      touchStart.current = null;
+    const onDragCancel = (0, import_react30.useCallback)(() => {
+      dragRef.current = null;
+      settle();
     }, []);
     (0, import_react30.useEffect)(() => {
       const onKey = (event) => {
@@ -13293,15 +13314,17 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         "div",
         {
           className: "lg-stage",
-          onTouchStart: onSwipeStart,
-          onTouchMove: onSwipeMove,
-          onTouchEnd: onSwipeEnd,
-          onTouchCancel: onSwipeCancel,
+          onDragStart: (event) => event.preventDefault(),
+          onPointerDown: onDragStart,
+          onPointerMove: onDragMove,
+          onPointerUp: onDragEnd,
+          onPointerCancel: onDragCancel,
           children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
             "div",
             {
               className: "lg-track",
-              style: { transform: `translateX(${slide * 100}%)` },
+              ref: trackRef,
+              style: { transform: `translateX(calc(var(--lg-slide-w) * ${slide}))` },
               "aria-live": "off",
               children: [
                 /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "rank", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel lg-panel-rank", "data-empty": ranking.length === 0 ? "true" : "false", children: [
@@ -13531,38 +13554,19 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-navbar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
-          "button",
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-swipe-hint", "data-show": slide === SLIDE_ORDER[0] && !hintSeen ? "true" : "false", "aria-hidden": "true", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-swipe-hint-word", children: "\u0627\u0633\u062D\u0628" }),
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-swipe-hint-arrow", children: "\u2192" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-dots", "aria-hidden": "true", children: SLIDES.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+          "span",
           {
-            type: "button",
-            className: "lg-nav lg-nav--prev",
-            onClick: () => step(-1),
-            "aria-label": "\u0627\u0644\u0633\u0644\u0627\u064A\u062F \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647",
-            children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("path", { d: "M15 4 7 12l8 8", fill: "none", stroke: "currentColor", strokeWidth: "3.4", strokeLinecap: "round", strokeLinejoin: "round" }) })
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-dots", children: SLIDES.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
-          "button",
-          {
-            type: "button",
             className: "lg-dot",
             "data-active": index === slide ? "true" : "false",
-            style: { "--lg-dur": `${item.ms}ms` },
-            onClick: () => goTo(index),
-            "aria-label": `\u0627\u0644\u0633\u0644\u0627\u064A\u062F ${index + 1}`
+            style: { "--lg-dur": `${item.ms}ms` }
           },
           item.id
         )) }),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
-          "button",
-          {
-            type: "button",
-            className: "lg-nav lg-nav--next",
-            onClick: () => step(1),
-            "aria-label": "\u0627\u0644\u0633\u0644\u0627\u064A\u062F \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647",
-            children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("path", { d: "M15 4 7 12l8 8", fill: "none", stroke: "currentColor", strokeWidth: "3.4", strokeLinecap: "round", strokeLinejoin: "round" }) })
-          }
-        ),
         /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
           "button",
           {

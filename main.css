@@ -5076,7 +5076,7 @@ body .file-fact {
 }
 .lg-slide {
   display: flex;
-  flex: 0 0 100%;
+  flex: 0 0 var(--lg-slide-w, 88%);
   min-width: 0;
   height: 100%;
 }
@@ -7189,3 +7189,77 @@ body .file-card > *:not(.lg-bg):not(.lg-veil) {
   }
 }
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
+
+
+/* ---- v52: drag-only slider ---- */
+.lg-stage {
+  --lg-slide-w: 88%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.lg-track {
+  transition: transform 520ms cubic-bezier(0.33, 0, 0.25, 1);
+}
+.lg-dots span.lg-dot {
+  cursor: default;
+  pointer-events: none;
+}
+.lg-swipe-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(8, 13, 26, 0.72);
+  border: 1px solid rgba(255, 211, 92, 0.45);
+  color: #ffd166;
+  font-size: 17px;
+  font-weight: 700;
+  z-index: 70;
+  pointer-events: none;
+}
+.lg-swipe-hint[data-show="true"] {
+  display: inline-flex;
+  animation: lg-hint-bob 1.8s ease-in-out infinite;
+}
+.lg-swipe-hint-arrow {
+  font-size: 20px;
+  line-height: 1;
+  animation: lg-hint-arrow 1.8s ease-in-out infinite;
+}
+@keyframes lg-hint-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.92; }
+  50% { transform: translateX(-50%) translateY(-6px); opacity: 1; }
+}
+@keyframes lg-hint-arrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+.lg-float-contact {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+}
+@media (max-width: 700px) {
+  .lg-stage {
+    --lg-slide-w: 88%;
+  }
+  .lg-swipe-hint {
+    bottom: 88px;
+    font-size: 15px;
+    padding: 8px 14px;
+  }
+}
+
+/* v52: mouse drag must not turn into a native image drag or a text selection */
+.lg-stage,
+.lg-stage * {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
