@@ -6,11 +6,15 @@
   var BRIDGE = 'https://script.google.com/macros/s/AKfycbyghHTkuQNbF8zvvsMuxWC9RDUQcL67ggMyOdWF3qXolCh9YuZMzweZepa9aPmzEmA35Q/exec';
   var VIEW_KEY = 'vw-5Qm2nR8tZ1yL7cK4bX9aD3hJ';
   var POLL_MS = 3000;
-  var FRESH_MS = 15000;   /* لو آخر قراءة ناجحة أقدم من كده، نرجع للملف العادي */
-  var FAST_REFRESH_MS = 3000;
+  var FRESH_MS = 20000;
+  var FIRST_WAIT_MS = 5000;
+  var RELOAD_GAP_MS = 12000;
 
   var csv = null;
   var csvAt = 0;
+  var shown = null;          /* اللي الشاشة عارضاه دلوقتي */
+  var lastReload = 0;
+  var firstWaiters = [];
 
   function q(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
 
@@ -23,22 +27,54 @@
     return out.join('\n') + '\n';
   }
 
+  function onData(text) {
+    csv = text;
+    csvAt = Date.now();
+    if (shown === null) { shown = text; return; }
+    if (text === shown) return;
+    if (Date.now() - lastReload < RELOAD_GAP_MS) return; /* نسيب shown زي ما هو عشان نحاول تاني */
+    lastReload = Date.now();
+    shown = text;
+    /* الصفحة مش بتحدّث نفسها بسرعة كفاية — نعمل تحديث كامل بعد ما الأرقام الجديدة بقت جاهزة */
+    try { location.reload(); } catch (err) { }
+  }
+
   function poll() {
     var url = BRIDGE + '?key=' + encodeURIComponent(VIEW_KEY)
       + '&action=board&_t=' + Date.now();
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
-    xhr.timeout = 10000;
+    xhr.timeout = 12000;
     xhr.onload = function () {
       try {
         var res = JSON.parse(xhr.responseText);
         if (!res || res.ok !== true || !res.players) return;
-        csv = buildCsv(res.players);
-        csvAt = Date.now();
+        onData(buildCsv(res.players));
       } catch (err) { /* نسيب القديم زي ما هو */ }
+      flushWaiters();
     };
-    xhr.onerror = xhr.ontimeout = function () { };
+    xhr.onerror = xhr.ontimeout = function () { flushWaiters(); };
     xhr.send();
+  }
+
+  function flushWaiters() {
+    var w = firstWaiters;
+    firstWaiters = [];
+    for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) { } }
+  }
+
+  function firstData() {
+    if (csv) return Promise.resolve(csv);
+    return new Promise(function (resolve) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; resolve(null); } }, FIRST_WAIT_MS);
+      firstWaiters.push(function () {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        resolve(csv);
+      });
+    });
   }
 
   /* الترتيب: بدل ما نستنى ملف ranking.csv، نرجّع اللي الجسر قاله حالًا */
@@ -46,22 +82,24 @@
   if (typeof origFetch === 'function') {
     window.fetch = function (input, init) {
       var u = (typeof input === 'string') ? input : ((input && input.url) || '');
-      if (csv && (Date.now() - csvAt) < FRESH_MS
-          && /ranking\.csv(\?|#|$)/.test(u) && !/ranking-week/.test(u)) {
-        return Promise.resolve(new Response(csv, {
-          status: 200,
-          headers: { 'Content-Type': 'text/csv; charset=utf-8' }
-        }));
-      }
-      return origFetch.apply(this, arguments);
+      var isRank = /ranking\.csv(\?|#|$)/.test(u) && !/ranking-week/.test(u);
+      if (!isRank) return origFetch.apply(this, arguments);
+      var args = arguments;
+      var self = this;
+      return firstData().then(function (text) {
+        if (text && (Date.now() - csvAt) < FRESH_MS) {
+          return new Response(text, { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8' } });
+        }
+        return origFetch.apply(self, args);
+      });
     };
   }
 
-  /* الصفحة بتحاول تحدّث نفسها كل ١٥-٢٠ ثانية؛ نخلّيها كل ٣ ثواني عشان الأرقام تلحق اللعب */
+  /* لو الصفحة بتحاول تحدّث نفسها ببطء، نخلّي المحاولة أقرب — مش شرط، بس بتساعد */
   var origTimeout = window.setTimeout;
   window.setTimeout = function (fn, delay) {
     var rest = Array.prototype.slice.call(arguments, 2);
-    if (typeof delay === 'number' && delay >= 10000 && delay <= 60000) delay = FAST_REFRESH_MS;
+    if (typeof delay === 'number' && delay >= 10000 && delay <= 60000) delay = 4000;
     return origTimeout.apply(window, [fn, delay].concat(rest));
   };
 
