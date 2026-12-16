@@ -5,7 +5,11 @@
 
   var BRIDGE = 'https://script.google.com/macros/s/AKfycbyghHTkuQNbF8zvvsMuxWC9RDUQcL67ggMyOdWF3qXolCh9YuZMzweZepa9aPmzEmA35Q/exec';
   var VIEW_KEY = 'vw-5Qm2nR8tZ1yL7cK4bX9aD3hJ';
-  var POLL_MS = 3000;
+  var HOT_MS = 3000;
+  var WARM_MS = 15000;
+  var IDLE_MS = 60000;
+  var HOT_WINDOW_MS = 120000;
+  var WARM_WINDOW_MS = 600000;
   var FRESH_MS = 20000;
   var FIRST_WAIT_MS = 5000;
   var RELOAD_GAP_MS = 12000;
@@ -27,7 +31,7 @@
     return out.join('\n') + '\n';
   }
 
-  function onData(text) {
+  var onData = function (text) {
     csv = text;
     csvAt = Date.now();
     if (shown === null) { shown = text; return; }
@@ -37,7 +41,7 @@
     shown = text;
     /* الصفحة مش بتحدّث نفسها بسرعة كفاية — نعمل تحديث كامل بعد ما الأرقام الجديدة بقت جاهزة */
     try { location.reload(); } catch (err) { }
-  }
+  };
 
   function poll() {
     var url = BRIDGE + '?key=' + encodeURIComponent(VIEW_KEY)
@@ -103,6 +107,33 @@
     return origTimeout.apply(window, [fn, delay].concat(rest));
   };
 
+  var lastChangeAt = Date.now();
+  var startedAt = Date.now();
+  var timer = null;
+
+  function nextDelay() {
+    var now = Date.now();
+    if (now - lastChangeAt < HOT_WINDOW_MS) return HOT_MS;
+    if (now - startedAt < WARM_WINDOW_MS) return WARM_MS;
+    return IDLE_MS;
+  }
+
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    if (document.visibilityState === 'hidden') { timer = null; return; }
+    timer = origTimeout(function () { poll(); schedule(); }, nextDelay());
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { startedAt = Date.now(); poll(); schedule(); }
+  });
+
+  var origOnData = onData;
+  onData = function (text) {
+    if (shown !== null && text !== shown) { lastChangeAt = Date.now(); startedAt = Date.now(); }
+    origOnData(text);
+  };
+
   poll();
-  setInterval(poll, POLL_MS);
+  schedule();
 })();
