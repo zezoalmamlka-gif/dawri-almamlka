@@ -6,8 +6,8 @@
   var BRIDGE = 'https://script.google.com/macros/s/AKfycbyghHTkuQNbF8zvvsMuxWC9RDUQcL67ggMyOdWF3qXolCh9YuZMzweZepa9aPmzEmA35Q/exec';
   var VIEW_KEY = 'vw-5Qm2nR8tZ1yL7cK4bX9aD3hJ';
   var HOT_MS = 5000;        /* أول دقيقتين بعد أي تغيير */
-  var WARM_MS = 20000;      /* بعد كده */
-  var IDLE_MS = 300000;     /* لو مفيش أي تغيير ١٠ دقايق */
+  var WARM_MS = 30000;      /* بعد كده */
+  var IDLE_MS = 600000;     /* لو مفيش أي تغيير ١٠ دقايق */
   var HOT_WINDOW_MS = 120000;
   var WARM_WINDOW_MS = 600000;
   var STALE_MS = 25000;     /* من غير أي قراءة ناجحة المدة دي = الجسر مش واصل */
