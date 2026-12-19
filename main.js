@@ -12496,7 +12496,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 6e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 58";
+  var BUILD_STAMP = "\u0646\u0633\u062e\u0629 59";
   var CORS_PROXIES = [
     { id: "jina", wrap: (u) => `https://r.jina.ai/${u}` }
   ];
@@ -12542,7 +12542,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     { id: "moto", name: "\u0645\u0648\u062A\u0648\u0633\u064A\u0643\u0644 \u062F\u0627\u064A\u0648 4", points: 2e4, photo: moto_dayun_default, note: "\u0645\u0648\u062A\u0648\u0633\u064A\u0643\u0644 \u0635\u063A\u064A\u0631" },
     { id: "phone", name: "\u0645\u0648\u0628\u0627\u064A\u0644 \u0623\u0648\u0628\u0648", points: 7500, photo: phone_default, note: "OPPO" },
     { id: "smartwatch", name: "\u0633\u0627\u0639\u0629 \u0633\u0645\u0627\u0631\u062A", points: 375, photo: smartwatch_default, note: "\u0633\u0627\u0639\u0629 \u0630\u0643\u064A\u0629" },
-    { id: "watch", name: "\u0633\u0627\u0639\u0629 \u0639\u0627\u062F\u064A\u0629", points: 113, photo: watch_default, note: "\u0633\u0627\u0639\u0629 \u064A\u062F" },
+    { id: "watch", name: "\u0633\u0627\u0639\u0629 \u0639\u0627\u062F\u064A\u0629", points: 165, photo: watch_default, note: "\u0633\u0627\u0639\u0629 \u064A\u062F" },
     { id: "random-113", name: "\u062C\u0627\u064A\u0632\u0629 \u0648\u0633\u0637", points: 113, photo: prize_medium_default, note: "\u0627\u062E\u062A\u064A\u0627\u0631 \u0639\u0634\u0648\u0627\u0626\u064A \u0645\u0646 \u0627\u0644\u062C\u0648\u0627\u064A\u0632" },
     { id: "random-75", name: "\u062C\u0627\u064A\u0632\u0629 \u0635\u063A\u064A\u0631\u0629", points: 75, photo: prize_small_default, note: "\u0627\u062E\u062A\u064A\u0627\u0631 \u0639\u0634\u0648\u0627\u0626\u064A \u0645\u0646 \u0627\u0644\u062C\u0648\u0627\u064A\u0632" },
     { id: "random-20", name: "\u062C\u0627\u064A\u0632\u0629 \u0635\u063A\u064A\u0631\u0629", points: 20, photo: prize_tiny_default, note: "\u0627\u062E\u062A\u064A\u0627\u0631 \u0639\u0634\u0648\u0627\u0626\u064A \u0645\u0646 \u0627\u0644\u062C\u0648\u0627\u064A\u0632" }
