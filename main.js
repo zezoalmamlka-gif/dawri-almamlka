@@ -12496,7 +12496,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   var RETRY_MAX_MS = 6e4;
   var TXN_EVERY_MS = 3e4;
   var ATTEMPT_TIMEOUT_MS = 12e3;
-  var BUILD_STAMP = "\u0646\u0633\u062e\u0629 59";
+  var BUILD_STAMP = "\u0646\u0633\u062E\u0629 60";
   var CORS_PROXIES = [
     { id: "jina", wrap: (u) => `https://r.jina.ai/${u}` }
   ];
@@ -12588,10 +12588,48 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     else all.push([rule]);
     return all;
   }, []);
+  var POINTS = [
+    {
+      title: "\u0628\u0644\u064A\u0627\u0631\u062F\u0648 \u0641\u0631\u062F\u064A",
+      text: "1 \u0646\u0642\u0637\u0629"
+    },
+    {
+      title: "\u0628\u0644\u064A\u0627\u0631\u062F\u0648 \u0632\u0648\u062C\u064A",
+      text: "2 \u0646\u0642\u0637"
+    },
+    {
+      title: "\u0633\u0627\u0639\u0629 \u0628\u0644\u0627\u064A\u0633\u062A\u064A\u0634\u0646",
+      text: "4 \u0646\u0642\u0637"
+    },
+    {
+      title: "\u0623\u0646\u062F\u0648\u0645\u064A",
+      text: "1 \u0646\u0642\u0637\u0629"
+    },
+    {
+      title: "\u0623\u0646\u062F\u0648\u0645\u064A \u0643\u0628\u064A\u0631",
+      text: "2 \u0646\u0642\u0637"
+    },
+    {
+      title: "\u0645\u0634\u0631\u0648\u0628 \u0633\u0627\u0642\u0639",
+      text: "1 \u0646\u0642\u0637\u0629"
+    },
+    {
+      title: "\u0645\u0634\u0631\u0648\u0628 \u0633\u0627\u062E\u0646",
+      text: "\u0634\u0627\u064A \u0623\u0648 \u0646\u0633\u0643\u0627\u0641\u064A\u0647 = 1 \u0646\u0642\u0637\u0629"
+    }
+  ];
+  var POINTS_PER_SLIDE = 4;
+  var POINT_CHUNKS = POINTS.reduce((all, item) => {
+    const last = all[all.length - 1];
+    if (last && last.length < POINTS_PER_SLIDE) last.push(item);
+    else all.push([item]);
+    return all;
+  }, []);
   var SLIDES = [
     { id: "rank", ms: SLIDE_RANK_MS },
     { id: "weekly", ms: SLIDE_RANK_MS },
     ...PRIZES.map((prize) => ({ id: `prize:${prize.id}`, ms: SLIDE_PRIZE_MS })),
+    ...POINT_CHUNKS.map((_2, index) => ({ id: `points:${index + 1}`, ms: SLIDE_TEXT_MS })),
     ...RULE_CHUNKS.map((_2, index) => ({ id: `rules:${index + 1}`, ms: SLIDE_TEXT_MS })),
     { id: "join", ms: SLIDE_TEXT_MS }
   ];
@@ -12615,7 +12653,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     },
     {
       title: "\u0627\u0644\u0645\u0634\u0627\u0631\u064A\u0628",
-      text: "\u0627\u0644\u0645\u0634\u0627\u0631\u064A\u0628 \u0645\u0644\u0647\u0627\u0634 \u0646\u0642\u0627\u0637 \u062F\u0644\u0648\u0642\u062A\u064A."
+      text: "\u0627\u0644\u0645\u0634\u0627\u0631\u064A\u0628 \u0628\u0646\u0642\u0637: \u0643\u0644 \u0645\u0634\u0631\u0648\u0628 \u0633\u0627\u0642\u0639 \u0623\u0648 \u0633\u0627\u062E\u0646 = \u0646\u0642\u0637\u0629."
     },
     {
       title: "\u0645\u062F\u0629 \u0627\u0644\u062F\u0648\u0631\u064A",
@@ -13514,6 +13552,22 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("figure", { className: "lg-prize-shot", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("img", { src: prize.photo, alt: prize.name }) })
                   ] })
                 ] }) }, prize.id)),
+                ...POINT_CHUNKS.map((chunk, chunkIndex) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "points", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel-head", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "lg-panel-title", children: "\u0627\u0644\u0646\u0642\u0637" }),
+                    POINT_CHUNKS.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-panel-note", children: `${chunkIndex + 1} \u0645\u0646 ${POINT_CHUNKS.length}` })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "lg-rules", children: chunk.map((rule, index) => {
+                    const n = chunkIndex * POINTS_PER_SLIDE + index + 1;
+                    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("article", { className: "lg-rule", "data-n": n, children: [
+                      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "lg-rule-n", children: n }),
+                      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h3", { className: "lg-rule-title", children: rule.title }),
+                        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "lg-rule-text", children: rule.text })
+                      ] })
+                    ] }, rule.title);
+                  }) })
+                ] }) }, `points-${chunkIndex}`)),
                 ...RULE_CHUNKS.map((chunk, chunkIndex) => /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("section", { className: "lg-slide", "data-slide": "rules", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "lg-panel-head", children: [
                     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "lg-panel-title", children: "\u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646" }),
